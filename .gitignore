@@ -1,9 +1,9 @@
 # ============================================================
-#  .gitignore  —  data_structure (C / MinGW + VS Code)
-#  说明：只忽略「生成物」和「本机配置」，源码和题目数据都要提交。
+#  .gitignore — data_structure (C / MinGW + VS Code)
+#  只忽略生成物和本机配置；源码、头文件、题目数据都要提交。
 # ============================================================
 
-# ---------- 编译产物（gcc / MinGW / MSVC） ----------
+# ---------- 编译产物 ----------
 *.exe
 *.out
 *.o
@@ -17,6 +17,7 @@
 *.idb
 *.gch
 *.pch
+*.ipch
 *.d
 *.su
 *.map
@@ -24,41 +25,56 @@
 *.gcda
 *.gcno
 *.gcov
+*.so
+*.so.*
+*.dylib
 
-# ---------- 本地构建文件 ----------
-Makefile
-
-# 崩溃转储
-*.dmp
-core.*
-
-# ---------- 构建输出目录 ----------
+# ---------- 构建目录 ----------
 build/
 out/
 bin/
 obj/
 Debug/
 Release/
+ipch/
+.cache/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 install_manifest.txt
+CMakeUserPresets.json
+compile_commands.json
+build.ninja
+rules.ninja
+.ninja_deps
+.ninja_log
 
-# ---------- 编辑器 / IDE 本机配置 ----------
-.vscode/
-.idea/
-.vs/
-*.swp
-*~
-*.orig
-*.rej
-
-# ---------- 日志与临时文件 ----------
+# ---------- 崩溃 / 日志 / 临时文件 ----------
+core
+core.[0-9]*
+*.dmp
 *.log
 *.tmp
 *.temp
 *.bak
+*.orig
+*.rej
+
+# ---------- 编辑器 / IDE 本地配置 ----------
+# 本机设置和缓存。
+# 如果想让 F5 配置（build.ps1 / tasks.json / launch.json）跟着仓库走，
+# 把这一段改成只忽略 .vscode/settings.json。
+.vscode/
+.idea/
+*.iml
+.vs/
+*.user
+.history/
+*.swp
+*.swo
+*~
+.#*
 
 # ---------- 操作系统杂项 ----------
 .DS_Store
