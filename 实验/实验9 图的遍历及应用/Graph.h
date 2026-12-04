@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define INF 10000   // 表示两个顶点之间没有边
-#define MAXVEX 100  // 顶点数上限
+#define INF 10000  
+#define MAXVEX 100 
 
 typedef struct {
     char v1 , v2;

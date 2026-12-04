@@ -135,7 +135,7 @@ void Dijkstra(MGraph G, char v , int *dist , int *path){
                 u = i;
             }
         }
-        if(u == -1) break;                  // 剩下的顶点都不可达
+        if(u == -1) break;                 
         done[u] = 1;
         for(int i = 0 ; i < G->n ; i++){
             if(!done[i] && G -> arcs[u][i] < INF
