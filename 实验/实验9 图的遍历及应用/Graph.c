@@ -53,7 +53,7 @@ MGraph MakeGraph(char *v , int n , ArcInfo *A , int e , int directed){
         i = A[k].v1 - 'A';
         j = A[k].v2 - 'A';
         G -> arcs[i][j] = A[k].weight;
-        if(!directed)                       // 无向图两个方向都要存
+        if(!directed)                       
             G -> arcs[j][i] = A[k].weight;
     }
 
@@ -76,21 +76,19 @@ void PrintGraph(MGraph G){
     return;
 }
 
-static void DFSFrom(MGraph G, char v, int *first){
-    printf("%s%c" , *first ? "" : " " , v);
-    *first = 0;
+static void DFSFrom(MGraph G, char v){
+    printf("%c " , v);
     visited[v - 'A'] = 1;
     for(char w = FirstAdjVex(G , v) ; w != '\0' ; w = NextAdjVex(G , v , w)){
         if(!visited[w - 'A'])
-            DFSFrom(G , w , first);
+            DFSFrom(G , w);
     }
 }
 
 void DFS(MGraph G, char v){
-    int first = 1;
     for(int i = 0 ; i < G->n ; i++)
         visited[i] = 0;
-    DFSFrom(G , v , &first);
+    DFSFrom(G , v);
 }
 
 void BFS(MGraph G, char v){
@@ -100,8 +98,7 @@ void BFS(MGraph G, char v){
     for(int k = 0 ; k < G->n ; k++)
         visited[k] = 0;
 
-    printf("%c" , G->vexs[i]);
-    first = 0;
+    printf("%c " , G->vexs[i]);
     visited[i] = 1;
     queue[rear++] = i;
     while(front < rear){
@@ -110,8 +107,7 @@ void BFS(MGraph G, char v){
         for(char w = FirstAdjVex(G , uu) ; w != '\0' ; w = NextAdjVex(G , uu , w)){
             int j = w - 'A';
             if(!visited[j]){
-                printf("%s%c" , first ? "" : " " , w);
-                first = 0;
+                printf("%c ", w);
                 visited[j] = 1;
                 queue[rear++] = j;
             }
