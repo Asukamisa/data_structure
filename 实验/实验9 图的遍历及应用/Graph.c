@@ -88,12 +88,16 @@ static void DFSFrom(MGraph G, char v){
 void DFS(MGraph G, char v){
     for(int i = 0 ; i < G->n ; i++)
         visited[i] = 0;
-    DFSFrom(G , v);
+    for(int i = 0 ; i < G->n ; i++){
+        if(visited[i] == 0)
+            DFSFrom(G , v);
+    }
+    
 }
 
 void BFS(MGraph G, char v){
     int queue[MAXVEX];
-    int front = 0 , rear = 0 , first = 1;
+    int front = 0 , rear = 0;
     int i = v - 'A';
     for(int k = 0 ; k < G->n ; k++)
         visited[k] = 0;
