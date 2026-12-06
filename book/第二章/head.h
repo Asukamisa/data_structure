@@ -1,5 +1,6 @@
-#ifndef HRAD_H
+#ifndef HEAD_H
 #define HEAD_H
+#define ElemType int
 
 typedef struct {
     ElemType *elem;
