@@ -119,17 +119,16 @@ void BFS(MGraph G, char v){
     }
 }
 
-void Dijkstra(MGraph G, char v , int *dist , int *path){
-    int s = v - 'A';
+void Dijkstra(MGraph G, int v , int *dist , int *path){
     int *done = (int*)malloc(G->n * sizeof(int));
     for(int i = 0 ; i < G->n ; i++){
-        dist[i] = G -> arcs[s][i];
-        path[i] = (dist[i] < INF) ? s : -1;
+        dist[i] = G -> arcs[v][i];
+        path[i] = (dist[i] < INF) ? v : -1;
         done[i] = 0;
     }
-    dist[s] = 0;
-    path[s] = -1;
-    done[s] = 1;
+    dist[v] = 0;
+    path[v] = -1;
+    done[v] = 1;
 
     for(int k = 1 ; k < G->n ; k++){
         int u = -1 , min = INF;
