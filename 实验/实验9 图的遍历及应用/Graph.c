@@ -2,13 +2,23 @@
 
 static int visited[MAXVEX];
 
+/* 在顶点表中查找字符 v 的下标，找不到返回 -1 */
+static int FindVex(const char *vexs, int n, char v) {
+    for (int i = 0; i < n; i++) {
+        if (vexs[i] == v) return i;
+    }
+    return -1;
+}
+
+static int VexIndex(MGraph G, char v) {
+    return FindVex(G->vexs, G->n, v);
+}
+
 char FirstAdjVex(MGraph G, char v) {
-    int j = v - 'A';
-    if (j < 0 || j >= G->n) return '\0';
+    int j = VexIndex(G, v);
+    if (j < 0) return '\0';
     for (int i = 0; i < G->n; i++) {
-        char ch = G->vexs[i];
-        int k = ch - 'A';
-        if (G -> arcs[j][k] > 0 && G -> arcs[j][k] < INF) {
+        if (G->arcs[j][i] > 0 && G->arcs[j][i] < INF) {
             return G->vexs[i];
         }
     }
@@ -16,12 +26,11 @@ char FirstAdjVex(MGraph G, char v) {
 }
 
 char NextAdjVex(MGraph G, char v, char w) {
-    int j = v - 'A';
-    int k = w - 'A';
-    if (j < 0 || j >= G->n || k < 0 || k >= G->n) return '\0';
+    int j = VexIndex(G, v);
+    int k = VexIndex(G, w);
+    if (j < 0 || k < 0) return '\0';
     for (int i = k + 1; i < G->n; i++) {
-        int t = G->vexs[i] - 'A';
-        if (G -> arcs[j][t] > 0 && G -> arcs[j][t] < INF) {
+        if (G->arcs[j][i] > 0 && G->arcs[j][i] < INF) {
             return G->vexs[i];
         }
     }
@@ -50,10 +59,13 @@ MGraph MakeGraph(char *v , int n , ArcInfo *A , int e , int directed){
         }
     }
     for(k = 0 ; k < e ; k++){
-        i = A[k].v1 - 'A';
-        j = A[k].v2 - 'A';
+        /* 顶点名不一定是连续的 'A' 起始字母，必须查顶点表定位 */
+        i = FindVex(G -> vexs , n , A[k].v1);
+        j = FindVex(G -> vexs , n , A[k].v2);
+        if(i < 0 || j < 0)        /* 端点不在顶点表中，忽略这条边 */
+            continue;
         G -> arcs[i][j] = A[k].weight;
-        if(!directed)                       
+        if(!directed)
             G -> arcs[j][i] = A[k].weight;
     }
 
@@ -77,10 +89,13 @@ void PrintGraph(MGraph G){
 }
 
 static void DFSFrom(MGraph G, char v){
-    printf("%c " , v);
-    visited[v - 'A'] = 1;
+    int i = VexIndex(G, v);
+    if(i < 0 || visited[i])
+        return;
+    printf("%c " , G->vexs[i]);
+    visited[i] = 1;
     for(char w = FirstAdjVex(G , v) ; w != '\0' ; w = NextAdjVex(G , v , w)){
-        if(!visited[w - 'A'])
+        if(!visited[VexIndex(G , w)])
             DFSFrom(G , w);
     }
 }
@@ -88,29 +103,33 @@ static void DFSFrom(MGraph G, char v){
 void DFS(MGraph G, char v){
     for(int i = 0 ; i < G->n ; i++)
         visited[i] = 0;
-    for(int i = 0 ; i < G->n ; i++){
-        if(visited[i] == 0)
-            DFSFrom(G , v);
+
+    if(VexIndex(G , v) >= 0)            /* 先遍历 v 所在的连通分量 */
+        DFSFrom(G , v);
+    for(int i = 0 ; i < G->n ; i++){    /* 再处理其余连通分量 */
+        if(!visited[i])
+            DFSFrom(G , G->vexs[i]);
     }
-    
 }
 
 void BFS(MGraph G, char v){
     int queue[MAXVEX];
     int front = 0 , rear = 0;
-    int i = v - 'A';
+    int s = VexIndex(G , v);
+    if(s < 0) return;
+
     for(int k = 0 ; k < G->n ; k++)
         visited[k] = 0;
 
-    printf("%c " , G->vexs[i]);
-    visited[i] = 1;
-    queue[rear++] = i;
+    printf("%c " , G->vexs[s]);
+    visited[s] = 1;
+    queue[rear++] = s;
     while(front < rear){
         int u = queue[front++];
         char uu = G->vexs[u];
         for(char w = FirstAdjVex(G , uu) ; w != '\0' ; w = NextAdjVex(G , uu , w)){
-            int j = w - 'A';
-            if(!visited[j]){
+            int j = VexIndex(G , w);
+            if(j >= 0 && !visited[j]){
                 printf("%c ", w);
                 visited[j] = 1;
                 queue[rear++] = j;
@@ -119,16 +138,18 @@ void BFS(MGraph G, char v){
     }
 }
 
-void Dijkstra(MGraph G, int v , int *dist , int *path){
+void Dijkstra(MGraph G, char v , int *dist , int *path){
+    int s = VexIndex(G, v);                /* 源点下标 */
+    if(s < 0) return;
     int *done = (int*)malloc(G->n * sizeof(int));
     for(int i = 0 ; i < G->n ; i++){
-        dist[i] = G -> arcs[v][i];
-        path[i] = (dist[i] < INF) ? v : -1;
+        dist[i] = G -> arcs[s][i];
+        path[i] = (dist[i] < INF) ? s : -1;
         done[i] = 0;
     }
-    dist[v] = 0;
-    path[v] = -1;
-    done[v] = 1;
+    dist[s] = 0;
+    path[s] = -1;
+    done[s] = 1;
 
     for(int k = 1 ; k < G->n ; k++){
         int u = -1 , min = INF;
@@ -138,7 +159,7 @@ void Dijkstra(MGraph G, int v , int *dist , int *path){
                 u = i;
             }
         }
-        if(u == -1) break;                 
+        if(u == -1) break;
         done[u] = 1;
         for(int i = 0 ; i < G->n ; i++){
             if(!done[i] && G -> arcs[u][i] < INF
@@ -152,6 +173,8 @@ void Dijkstra(MGraph G, int v , int *dist , int *path){
 }
 
 void PrintPath(MGraph G , int *path , int v){
+    if(v < 0 || v >= G->n)
+        return;
     if(path[v] == -1){
         printf("%c" , G->vexs[v]);
         return;
